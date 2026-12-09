@@ -1,6 +1,6 @@
 {
   "name": "voizy-pro",
-  "version": "0.6.1",
+  "version": "0.8.0",
   "private": true,
   "description": "Independent multilingual voice writing workspace",
   "main": "src/main.cjs",
@@ -20,5 +20,6 @@
   "dependencies": {
     "ws": "8.18.3"
   },
-  "packageManager": "pnpm@10.11.0"
+  "packageManager": "pnpm@10.11.0",
+  "productName": "Vozik"
 }
