@@ -1,0 +1,76 @@
+# Windows x64 unsigned preview; no paid services or deployment credentials.
+version: '0.4.0.{build}'
+image: Visual Studio 2022
+branches:
+  only:
+    - main
+skip_tags: true
+environment:
+  nodejs_version: '22'
+  CI: 'true'
+  VOIZY_SIGNED_RELEASE: 'false'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+install:
+  - ps: |
+      $ErrorActionPreference = 'Stop'
+      Install-Product node $env:nodejs_version x64
+      node --version
+      if ($LASTEXITCODE -ne 0) { throw 'Node.js unavailable' }
+      if ((node -p "process.arch") -ne 'x64') { throw 'x64 Node.js required' }
+      npm.cmd install --global pnpm@10.11.0 --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { throw 'pnpm bootstrap failed' }
+      if ((pnpm.cmd --version) -ne '10.11.0') { throw 'Unexpected pnpm version' }
+      if (Test-Path pnpm-lock.yaml) {
+        pnpm.cmd install --frozen-lockfile
+      } else {
+        Write-Warning 'No reviewed lockfile: unsigned preview only.'
+        pnpm.cmd install --no-frozen-lockfile
+      }
+      if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
+      if (!(Test-Path pnpm-lock.yaml)) { throw 'Lockfile not generated' }
+build_script:
+  - ps: |
+      $ErrorActionPreference = 'Stop'
+      pnpm.cmd run check
+      if ($LASTEXITCODE -ne 0) { throw 'Syntax checks failed' }
+      pnpm.cmd test
+      if ($LASTEXITCODE -ne 0) { throw 'Source tests failed' }
+      pnpm.cmd run package:desktop --win --x64
+      if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed' }
+test_script:
+  - ps: |
+      $ErrorActionPreference = 'Stop'
+      $exe = Join-Path $PWD 'dist/win-unpacked/Voizy Pro.exe'
+      $setup = Join-Path $PWD 'dist/voizy-windows-setup.exe'
+      if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Packaged executable missing' }
+      if (!(Test-Path -LiteralPath $setup -PathType Leaf)) { throw 'NSIS installer missing' }
+      $zip = Join-Path $PWD 'dist/voizy-pro-windows-x64.zip'
+      Compress-Archive -Path 'dist/win-unpacked/*' -DestinationPath $zip -Force
+      foreach ($file in @($setup, $zip)) {
+        Set-Content -Encoding ascii -LiteralPath "$file.sha256" -Value (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+      }
+      $dest = Join-Path $env:TEMP ("vozik-smoke-" + [guid]::NewGuid().ToString('N'))
+      try {
+        & ./scripts/install-release-windows.ps1 -Archive $zip -ChecksumFile "$zip.sha256" -Destination $dest -NoShortcut -NoLaunch
+        $installed = Join-Path $dest 'Voizy Pro.exe'
+        $p = Start-Process -FilePath $installed -ArgumentList '--voizy-smoke-test' -PassThru
+        if (!$p.WaitForExit(45000)) { $p.Kill(); $p.WaitForExit(); throw 'App launch smoke test timed out' }
+        if ($p.ExitCode -ne 0) { throw "App launch smoke test failed: $($p.ExitCode)" }
+      } finally {
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+      }
+      New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+      foreach ($name in @('voizy-windows-setup.exe','voizy-windows-setup.exe.sha256','voizy-pro-windows-x64.zip','voizy-pro-windows-x64.zip.sha256')) {
+        Copy-Item -LiteralPath (Join-Path 'dist' $name) -Destination release-assets -ErrorAction Stop
+      }
+      Copy-Item -LiteralPath pnpm-lock.yaml -Destination release-assets -ErrorAction Stop
+artifacts:
+  - path: release-assets\voizy-windows-setup.exe
+    name: windows-setup-unsigned
+  - path: release-assets\voizy-pro-windows-x64.zip
+    name: windows-portable-unsigned
+  - path: release-assets\*.sha256
+  - path: release-assets\pnpm-lock.yaml
+    name: dependency-lockfile
+# No deployment: download reviewed artifacts from the successful build.
+deploy: off

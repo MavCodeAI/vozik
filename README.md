@@ -103,3 +103,7 @@ Pinned pnpm 10.11.0 via Corepack, hoisted node_modules for Electron packaging, a
 For developers, the Windows release workflow uses pnpm, builds the NSIS setup and a portable ZIP, verifies a SHA256-checked ZIP installation, and launches the installed executable in an isolated smoke mode. A version tag creates a **draft unsigned preview**, not a public production release. Manual runs upload artifacts only. Review the generated pnpm lockfile and commit it before production release. Do not trigger potentially billable Actions without authorization.
 
 For end users, download the prebuilt setup from a published release (no Node, npm or pnpm needed). Alternatively download the portable ZIP and its `.sha256` file, and run the inspected local `scripts/install-release-windows.ps1 -Archive <zip> -ChecksumFile <sha256>` in PowerShell. `-Version vX.Y.Z` downloads a pinned published release from the MavCodeAI repository if publicly accessible. For a private repository, download the assets after signing in to GitHub and use local files. No published Voizy Pro release exists yet; these commands require real build artifacts. SHA256 verifies integrity, not publisher identity. Unsigned builds are previews.
+
+## Alternative Windows CI (AppVeyor)
+
+If GitHub Actions is unavailable, use the [AppVeyor Windows preview guide](docs/APPVEYOR-WINDOWS.md). Only activate an eligible free plan. No automatic release deployment is configured.
