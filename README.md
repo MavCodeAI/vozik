@@ -1,4 +1,4 @@
-# Voizy Pro 0.3.0 — independent development preview
+# Voizy Pro 0.5.0 — independent development preview
 
 Multilingual voice typing and writing workspace for Windows and macOS, with an Android IME foundation. No upstream Voizy source, assets or installer scripts were copied. Upstream package metadata declared MIT, but GitHub detected no license and no root LICENSE file was found on 2026-12-09. Reuse is deferred until permission is confirmed. Name and licensing of this new independent source remain owner decisions before distribution.
 
@@ -107,3 +107,12 @@ For end users, download the prebuilt setup from a published release (no Node, np
 ## Alternative Windows CI (AppVeyor)
 
 If GitHub Actions is unavailable, use the [AppVeyor Windows preview guide](docs/APPVEYOR-WINDOWS.md). Only activate an eligible free plan. No automatic release deployment is configured.
+
+
+## v0.5.0 — streamlined dictation dashboard
+
+Independent implementation inspired by the public Voizy workflow, not a source or asset copy. Home, History and Settings use a compact dark dashboard. Settings accepts one Groq key, encrypted at rest when the OS keychain is available; otherwise it is memory-only. No key is returned to the renderer. Explicit session consent is required before speech or optional cleanup/translation calls. No paid fallback or automatic retries. Groq quick mode uses the documented Whisper Large v3 Turbo and optionally GPT-OSS 20B for clean, Roman Urdu or English output. Advanced providers and the existing writing workspace remain accessible under Settings. The listening island has a sample-derived waveform, timer, cancel, finish and dashboard controls. Shortcut starts finalized phrase dictation; safe native insertion checks window/application focus. It does not blindly rewrite text already inserted. History and statistics cover the retained last 300 completed dictations; history can be disabled or cleared. No raw audio is stored by the dashboard.
+
+Verification: 57 source tests and real Electron Linux dashboard-check (isolated fixture key, navigation, storage, no-consent gate) passed. Actual Groq/Gemini calls, Windows microphone and native insertion, exact word-by-word correction, and production signing remain unverified. Optional Gemini audio refinement from the reference is not included. The earlier release remains available.
+
+Run the isolated dashboard test with `electron . --voizy-dashboard-check` in an appropriate desktop environment. Do not use a real key in tests.
