@@ -11,32 +11,37 @@ environment:
   VOIZY_SIGNED_RELEASE: 'false'
   CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 install:
+  # The AppVeyor version-switch helper can emit informational native stderr.
+  # Do not promote it to a terminating error; verify the selected runtime next.
   - ps: |
-      $ErrorActionPreference = 'Stop'
+      $ErrorActionPreference = 'Continue'
       Install-Product node $env:nodejs_version x64
-      node --version
-      if ($LASTEXITCODE -ne 0) { throw 'Node.js unavailable' }
-      if ((node -p "process.arch") -ne 'x64') { throw 'x64 Node.js required' }
-      npm.cmd install --global pnpm@10.11.0 --no-audit --no-fund
-      if ($LASTEXITCODE -ne 0) { throw 'pnpm bootstrap failed' }
-      if ((pnpm.cmd --version) -ne '10.11.0') { throw 'Unexpected pnpm version' }
-      if (Test-Path pnpm-lock.yaml) {
-        pnpm.cmd install --frozen-lockfile
-      } else {
-        Write-Warning 'No reviewed lockfile: unsigned preview only.'
-        pnpm.cmd install --no-frozen-lockfile
-      }
-      if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
-      if (!(Test-Path pnpm-lock.yaml)) { throw 'Lockfile not generated' }
-build_script:
   - ps: |
       $ErrorActionPreference = 'Stop'
-      pnpm.cmd run check
-      if ($LASTEXITCODE -ne 0) { throw 'Syntax checks failed' }
-      pnpm.cmd test
-      if ($LASTEXITCODE -ne 0) { throw 'Source tests failed' }
-      pnpm.cmd run package:desktop --win --x64
-      if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed' }
+      $version = node -p "process.versions.node"
+      if ($LASTEXITCODE -ne 0 -or $version -notmatch '^22\.') { throw "Expected Node.js 22.x, got $version" }
+      $arch = node -p "process.arch"
+      if ($LASTEXITCODE -ne 0 -or $arch -ne 'x64') { throw 'x64 Node.js required' }
+      Write-Host "Verified Node.js $version ($arch)"
+  # Use the native command shell for package manager commands and exit codes.
+  - cmd: call npm.cmd install --global pnpm@10.11.0 --no-audit --no-fund
+  - ps: |
+      $ErrorActionPreference = 'Stop'
+      $version = pnpm.cmd --version
+      if ($LASTEXITCODE -ne 0 -or $version -ne '10.11.0') { throw "Unexpected pnpm version: $version" }
+  - cmd: |
+      if exist pnpm-lock.yaml (
+        call pnpm.cmd install --frozen-lockfile
+      ) else (
+        echo No reviewed lockfile: unsigned preview only.
+        call pnpm.cmd install --no-frozen-lockfile
+      )
+      if errorlevel 1 exit /b 1
+      if not exist pnpm-lock.yaml exit /b 1
+build_script:
+  - cmd: call pnpm.cmd run check
+  - cmd: call pnpm.cmd test
+  - cmd: call pnpm.cmd run package:desktop --win --x64
 test_script:
   - ps: |
       $ErrorActionPreference = 'Stop'
