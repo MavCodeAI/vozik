@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+*.log
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+
+*.p12
+*.pfx
+*.jks
+
+tools/windows-bootstrap/payload.zip
+
+.voizy-bin/
