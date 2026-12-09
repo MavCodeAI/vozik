@@ -2,7 +2,7 @@
 (()=>{
 const fmt=n=>Number(n||0).toLocaleString(),$=id=>document.getElementById(id);
 let state=null,ready=false;
-function page(name){for(const n of ['home','history','settings'])$(n+'Page').hidden=n!==name;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));}
+function page(name){for(const n of ['home','history','control','settings'])$(n+'Page').hidden=n!==name;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>page(b.dataset.page));
 const notice=t=>$('status').textContent=t;
 function render(s,initial=false){if(!s)return;state=s;if(initial){$('quickMode').value=s.mode;$('keepHistory').checked=s.keepHistory;}const x=s.stats;

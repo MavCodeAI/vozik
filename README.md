@@ -116,3 +116,12 @@ Independent implementation inspired by the public Voizy workflow, not a source o
 Verification: 57 source tests and real Electron Linux dashboard-check (isolated fixture key, navigation, storage, no-consent gate) passed. Actual Groq/Gemini calls, Windows microphone and native insertion, exact word-by-word correction, and production signing remain unverified. Optional Gemini audio refinement from the reference is not included. The earlier release remains available.
 
 Run the isolated dashboard test with `electron . --voizy-dashboard-check` in an appropriate desktop environment. Do not use a real key in tests.
+
+
+## v0.6.0 — Windows Computer Control (beta)
+
+Computer Control is a separate page and a separate voice shortcut, Ctrl+Alt+Shift+Space. Enable once per running app session, with Automatic (supported commands run without repeated prompts) or Review (one short-lived approval for the complete plan). Ctrl+Alt+Shift+Esc stops control, invalidates pending plans and prevents subsequent steps; already started OS actions cannot be undone. Control cannot enable if that emergency shortcut fails to register. Control is Windows-only; normal dictation remains independent.
+
+Supported commands: open Chrome, browser, Notepad, Calculator, File Explorer, Settings, Paint, YouTube, WhatsApp Web; open Downloads, Documents, Desktop, Pictures or Home; search Google/YouTube for a query; volume up/down/toggle mute; take a primary-display screenshot (saved locally to Pictures/Voizy Screenshots). Combine at most five fully validated commands with then, پھر, phir or semicolons. Typed commands work without a cloud provider. Voice commands require the saved Groq key and session speech consent; they are transcribed only after explicit finish, with timeout/cancel discarding the recording. No LLM-generated shell scripts, unrestricted agent access, file deletion, security-setting changes, sending messages, purchases, or remote screen uploads. No arbitrary browser click/typing or general autonomous task completion. Only fixed allowlisted actions are accepted. Cloud charges may apply to voice ASR; no automatic paid fallback.
+
+Verification: source tests and isolated Linux Electron navigation, key and disabled-control checks; Windows-specific adapters are tested with fixtures, not on a real Windows device. Actual microphone, Groq ASR, Windows shortcut registration, volume keys, screenshot and native app launch require device acceptance. Unsigned preview installer.
