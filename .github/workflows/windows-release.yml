@@ -1,0 +1,82 @@
+name: Windows x64 release candidate
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      VOIZY_SIGNED_RELEASE: 'false'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable pnpm
+      - name: Install with pnpm
+        shell: pwsh
+        run: |
+          if (Test-Path pnpm-lock.yaml) { pnpm install --frozen-lockfile }
+          else { pnpm install --no-frozen-lockfile }
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed' }
+      - run: pnpm run check
+      - run: pnpm test
+      - name: Build unsigned NSIS setup and unpacked app
+        run: pnpm run package:desktop --win --x64
+      - name: Package portable app and test installation from ZIP
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'dist/win-unpacked/Voizy Pro.exe'
+          if (!(Test-Path $exe)) { throw 'Packaged executable missing' }
+          if (!(Test-Path 'dist/voizy-windows-setup.exe')) { throw 'Setup missing' }
+          $zip = Join-Path $PWD 'dist/voizy-pro-windows-x64.zip'
+          Compress-Archive -Path 'dist/win-unpacked/*' -DestinationPath $zip -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          Set-Content -Encoding ascii -Path "$zip.sha256" -Value $hash
+          $setup = Join-Path $PWD 'dist/voizy-windows-setup.exe'
+          Set-Content -Encoding ascii -Path "$setup.sha256" -Value (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
+          $dest = Join-Path $env:RUNNER_TEMP 'voizy-install-smoke'
+          ./scripts/install-release-windows.ps1 -Archive $zip -ChecksumFile "$zip.sha256" -Destination $dest -NoShortcut -NoLaunch
+          $installed = Join-Path $dest 'Voizy Pro.exe'
+          $p = Start-Process -FilePath $installed -ArgumentList '--voizy-smoke-test' -PassThru
+          if (!$p.WaitForExit(45000)) { $p.Kill(); throw 'App launch smoke test timed out' }
+          if ($p.ExitCode -ne 0) { throw "App launch smoke test failed: $($p.ExitCode)" }
+      - name: Stage verified release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          foreach ($name in @('voizy-windows-setup.exe','voizy-windows-setup.exe.sha256','voizy-pro-windows-x64.zip','voizy-pro-windows-x64.zip.sha256')) {
+            Copy-Item -LiteralPath (Join-Path 'dist' $name) -Destination 'release-assets' -ErrorAction Stop
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-unsigned
+          path: release-assets/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64-unsigned
+          path: out
+      - name: Create draft only (manual review required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Voizy Pro $TAG (unsigned Windows preview)" --notes 'Unsigned preview. Packaged app launch smoke test only; real microphone, ASR and native insertion still require acceptance.' out/voizy-windows-setup.exe out/voizy-windows-setup.exe.sha256 out/voizy-pro-windows-x64.zip out/voizy-pro-windows-x64.zip.sha256

@@ -1,0 +1,2 @@
+package com.mavcodeai.voizy;
+public class LanguagesTest {public static void main(String[] args){String[] expected={"ps-AF","fa-AF","ur-PK","ar","en-US"};for(int i=0;i<expected.length;i++){if(!expected[i].equals(Languages.tag(i)))throw new AssertionError(i);}try{Languages.tag(5);throw new AssertionError("invalid index accepted");}catch(IllegalArgumentException expectedError){}System.out.println("Android language mapping: 6 assertions passed");}}

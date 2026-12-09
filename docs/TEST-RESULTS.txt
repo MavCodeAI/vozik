@@ -1,0 +1,272 @@
+Voizy Pro 0.3.0 source checks (2026-12-09)
+v22.16.0
+10.9.2
+--- npm run check ---
+
+> voizy-pro@0.3.0 check
+> node scripts/check.cjs
+
+All JavaScript syntax checks passed.
+--- npm test ---
+
+> voizy-pro@0.3.0 test
+> node --test
+
+TAP version 13
+# Subtest: ASR request uses multipart audio, selected native language and fixed endpoint
+ok 1 - ASR request uses multipart audio, selected native language and fixed endpoint
+  ---
+  duration_ms: 29.328268
+  type: 'test'
+  ...
+# Subtest: Dari uses Persian language code; automatic omits language hint
+ok 2 - Dari uses Persian language code; automatic omits language hint
+  ---
+  duration_ms: 0.730424
+  type: 'test'
+  ...
+# Subtest: No consent means no network call
+ok 3 - No consent means no network call
+  ---
+  duration_ms: 0.915534
+  type: 'test'
+  ...
+# Subtest: Reject unsupported providers and prototype property names
+ok 4 - Reject unsupported providers and prototype property names
+  ---
+  duration_ms: 1.488931
+  type: 'test'
+  ...
+# Subtest: Reject empty, oversized and unsupported audio
+ok 5 - Reject empty, oversized and unsupported audio
+  ---
+  duration_ms: 0.421747
+  type: 'test'
+  ...
+# Subtest: Writing request preserves user text and explicit target script
+ok 6 - Writing request preserves user text and explicit target script
+  ---
+  duration_ms: 0.513406
+  type: 'test'
+  ...
+# Subtest: Translation requires explicit target; native script preserved in smart mode
+ok 7 - Translation requires explicit target; native script preserved in smart mode
+  ---
+  duration_ms: 0.365833
+  type: 'test'
+  ...
+# Subtest: Provider error is redacted and no paid fallback or retry occurs
+ok 8 - Provider error is redacted and no paid fallback or retry occurs
+  ---
+  duration_ms: 0.290659
+  type: 'test'
+  ...
+# Subtest: Malformed and blank responses fail instead of fabricated success
+ok 9 - Malformed and blank responses fail instead of fabricated success
+  ---
+  duration_ms: 3.011773
+  type: 'test'
+  ...
+# Subtest: Network exception hides sensitive error text
+ok 10 - Network exception hides sensitive error text
+  ---
+  duration_ms: 2.175303
+  type: 'test'
+  ...
+# Subtest: WAV: independent PCM16 mono 16kHz header and real samples after downsample
+ok 11 - WAV: independent PCM16 mono 16kHz header and real samples after downsample
+  ---
+  duration_ms: 11.826039
+  type: 'test'
+  ...
+# Subtest: segmenter skips silence, emits at pause and flushes final speech
+ok 12 - segmenter skips silence, emits at pause and flushes final speech
+  ---
+  duration_ms: 20.895114
+  type: 'test'
+  ...
+# Subtest: continuous speech emits bounded independent segments
+ok 13 - continuous speech emits bounded independent segments
+  ---
+  duration_ms: 35.266396
+  type: 'test'
+  ...
+# Subtest: live multilingual text is sequential, dictionary applied, no rewrite
+ok 14 - live multilingual text is sequential, dictionary applied, no rewrite
+  ---
+  duration_ms: 1.834523
+  type: 'test'
+  ...
+# Subtest: workspace-only session never attempts native insertion
+ok 15 - workspace-only session never attempts native insertion
+  ---
+  duration_ms: 0.613448
+  type: 'test'
+  ...
+# Subtest: destination failure prevents every subsequent insertion while retaining full text
+ok 16 - destination failure prevents every subsequent insertion while retaining full text
+  ---
+  duration_ms: 1.198792
+  type: 'test'
+  ...
+# Subtest: cancel pending ASR prevents insertion and blocks overlapping sessions until settled
+ok 17 - cancel pending ASR prevents insertion and blocks overlapping sessions until settled
+  ---
+  duration_ms: 1.614932
+  type: 'test'
+  ...
+# Subtest: cancel while dictionary lookup is pending blocks insertion
+ok 18 - cancel while dictionary lookup is pending blocks insertion
+  ---
+  duration_ms: 0.957858
+  type: 'test'
+  ...
+# Subtest: out-of-order, duplicate and simultaneous calls rejected
+ok 19 - out-of-order, duplicate and simultaneous calls rejected
+  ---
+  duration_ms: 2.696296
+  type: 'test'
+  ...
+# Subtest: invalid audio and expired session never contact model
+ok 20 - invalid audio and expired session never contact model
+  ---
+  duration_ms: 1.502801
+  type: 'test'
+  ...
+# Subtest: live config rejects unauthorized cloud, missing model and offline cloud routing
+ok 21 - live config rejects unauthorized cloud, missing model and offline cloud routing
+  ---
+  duration_ms: 0.509019
+  type: 'test'
+  ...
+# Subtest: Real loopback HTTP: multipart audio and native-script result (fixture, not actual ASR)
+ok 22 - Real loopback HTTP: multipart audio and native-script result (fixture, not actual ASR)
+  ---
+  duration_ms: 78.404541
+  type: 'test'
+  ...
+# Subtest: Real loopback HTTP: model discovery, translation request, no bearer secret (fixture)
+ok 23 - Real loopback HTTP: model discovery, translation request, no bearer secret (fixture)
+  ---
+  duration_ms: 14.138054
+  type: 'test'
+  ...
+# Subtest: Real loopback HTTP: live WAV segments travel through engine and append in order (ASR fixture)
+ok 24 - Real loopback HTTP: live WAV segments travel through engine and append in order (ASR fixture)
+  ---
+  duration_ms: 29.812505
+  type: 'test'
+  ...
+# Subtest: packaging config distinguishes unsigned preview and required signing
+ok 25 - packaging config distinguishes unsigned preview and required signing
+  ---
+  duration_ms: 139.414379
+  type: 'test'
+  ...
+# Subtest: signed builds fail closed if certificate configuration missing
+ok 26 - signed builds fail closed if certificate configuration missing
+  ---
+  duration_ms: 63.186088
+  type: 'test'
+  ...
+# Subtest: Manual and quality use explicit configured preference; automatic and balanced prefer local
+ok 27 - Manual and quality use explicit configured preference; automatic and balanced prefer local
+  ---
+  duration_ms: 1.481771
+  type: 'test'
+  ...
+# Subtest: No consent, no capability, unknown policy and no eligible candidate reject
+ok 28 - No consent, no capability, unknown policy and no eligible candidate reject
+  ---
+  duration_ms: 1.148707
+  type: 'test'
+  ...
+# Subtest: Free-labelled policy accepts explicit OpenRouter free model only with consent
+ok 29 - Free-labelled policy accepts explicit OpenRouter free model only with consent
+  ---
+  duration_ms: 2.531417
+  type: 'test'
+  ...
+# Subtest: Dictionary uses Unicode boundaries, longest literal match, and noncascading replacements
+ok 30 - Dictionary uses Unicode boundaries, longest literal match, and noncascading replacements
+  ---
+  duration_ms: 3.331537
+  type: 'test'
+  ...
+# Subtest: Dictionary validates limits and rejects duplicate normalized entries
+ok 31 - Dictionary validates limits and rejects duplicate normalized entries
+  ---
+  duration_ms: 0.512205
+  type: 'test'
+  ...
+# Subtest: Offline mode rejects cloud discovery even with consent
+ok 32 - Offline mode rejects cloud discovery even with consent
+  ---
+  duration_ms: 0.437782
+  type: 'test'
+  ...
+# Subtest: Discovery uses correct fixed models URL and does not return arbitrary payloads
+ok 33 - Discovery uses correct fixed models URL and does not return arbitrary payloads
+  ---
+  duration_ms: 2.655094
+  type: 'test'
+  ...
+# Subtest: Engine honors routing and sends no secret to loopback
+ok 34 - Engine honors routing and sends no secret to loopback
+  ---
+  duration_ms: 0.902233
+  type: 'test'
+  ...
+# Subtest: No automatic paid fallback after local failure
+ok 35 - No automatic paid fallback after local failure
+  ---
+  duration_ms: 1.726349
+  type: 'test'
+  ...
+# Subtest: Unsupported platform or malformed target does not run native shell
+ok 36 - Unsupported platform or malformed target does not run native shell
+  ---
+  duration_ms: 1.300305
+  type: 'test'
+  ...
+# Subtest: All renderer static ID references exist in HTML
+ok 37 - All renderer static ID references exist in HTML
+  ---
+  duration_ms: 1.734812
+  type: 'test'
+  ...
+# Subtest: Custom local port stays loopback and rejects invalid port before network
+ok 38 - Custom local port stays loopback and rejects invalid port before network
+  ---
+  duration_ms: 1.549703
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 396.024754
+--- Android pure-Java mapping (not SDK build) ---
+Android language mapping: 6 assertions passed
+--- YAML/Plist parser check ---
+YAML parses: .github/workflows/manual-checks.yml
+YAML parses: .github/workflows/package.yml
+Plist parses
+--- Dependency registry probe ---
+npm error code EAI_AGAIN
+npm error syscall getaddrinfo
+npm error errno EAI_AGAIN
+npm error request to https://registry.npmjs.org/electron-builder failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-09T16_23_11_285Z-debug-0.log
+--- Build tools ---
+gradle unavailable
+sdkmanager unavailable
+apksigner unavailable
+adb unavailable
+xcodebuild unavailable
+codesign unavailable
+Electron packages not installed; no binary build, signing or notarization performed. No remote CI triggered.

@@ -1,0 +1,126 @@
+name: Build desktop and Android (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      signed_release:
+        description: 'Require production signing credentials (otherwise unsigned desktop and debug APK)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    env:
+      VOIZY_SIGNED_RELEASE: ${{ inputs.signed_release }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable pnpm
+      - name: Install dependencies (signed release requires committed lockfile)
+        shell: bash
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; elif [ "$VOIZY_SIGNED_RELEASE" = true ]; then echo 'Commit reviewed pnpm-lock.yaml first'; exit 1; else pnpm install --no-frozen-lockfile; fi
+      - run: pnpm run check
+      - run: pnpm test
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        env:
+          CSC_LINK: ${{ inputs.signed_release && secrets.WINDOWS_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ inputs.signed_release && secrets.WINDOWS_CSC_KEY_PASSWORD || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ inputs.signed_release }}
+        run: pnpm run package:desktop --win --x64
+      - name: Verify Windows signature
+        if: runner.os == 'Windows' && inputs.signed_release
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist -Filter '*.exe' -File
+          if (!$files) { throw 'Installer not found' }
+          foreach ($file in $files) { if ((Get-AuthenticodeSignature $file.FullName).Status -ne 'Valid') { throw 'Invalid installer signature' } }
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ inputs.signed_release && secrets.MAC_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ inputs.signed_release && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ inputs.signed_release }}
+          APPLE_ID: ${{ inputs.signed_release && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ inputs.signed_release && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ inputs.signed_release && secrets.APPLE_TEAM_ID || '' }}
+        run: pnpm run package:desktop --mac --${{ matrix.arch }}
+      - name: Verify macOS signature and notarization
+        if: runner.os == 'macOS' && inputs.signed_release
+        shell: bash
+        run: |
+          app=$(find dist -name 'Voizy Pro.app' -type d -print -quit)
+          test -n "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          for dmg in dist/*.dmg; do test -f "$dmg"; codesign --verify --verbose=2 "$dmg"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}-${{ matrix.arch }}-${{ inputs.signed_release && 'signed' || 'unsigned' }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    env:
+      VOIZY_SIGNED_RELEASE: ${{ inputs.signed_release }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build debug APK
+        if: ${{ !inputs.signed_release }}
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - name: Build signed release APK
+        if: inputs.signed_release
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_B64"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/voizy-release.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          gradle --no-daemon assembleRelease
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          apk=$(find android/app/build/outputs/apk -name '*.apk' -print -quit)
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ inputs.signed_release && 'release' || 'debug' }}
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

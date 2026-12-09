@@ -1,0 +1,6 @@
+'use strict';
+const signed=process.env.VOIZY_SIGNED_RELEASE==='true';
+const requireEnv=(names)=>{for(const name of names)if(!process.env[name])throw Error(`Missing signing configuration: ${name}`);};
+if(signed&&process.platform==='win32')requireEnv(['CSC_LINK','CSC_KEY_PASSWORD']);
+if(signed&&process.platform==='darwin')requireEnv(['CSC_LINK','CSC_KEY_PASSWORD','APPLE_ID','APPLE_APP_SPECIFIC_PASSWORD','APPLE_TEAM_ID']);
+module.exports={appId:'com.mavcodeai.voizypro',productName:'Voizy Pro',asar:true,files:['src/**/*','package.json'],directories:{output:'dist'},forceCodeSigning:signed,publish:null,dmg:{sign:signed},win:{target:[{target:'nsis',arch:['x64']}],signAndEditExecutable:signed},nsis:{artifactName:'voizy-windows-setup.${ext}',oneClick:true,perMachine:false,allowToChangeInstallationDirectory:false,createDesktopShortcut:true},mac:{target:['dmg','zip'],category:'public.app-category.productivity',hardenedRuntime:true,identity:signed?undefined:null,notarize:signed,entitlements:'build/entitlements.mac.plist',entitlementsInherit:'build/entitlements.mac.plist',extendInfo:{NSMicrophoneUsageDescription:'Record speech for dictation when you start recording.',NSAppleEventsUsageDescription:'Insert dictated text into the application you selected.'}}};

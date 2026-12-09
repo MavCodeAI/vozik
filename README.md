@@ -1,0 +1,105 @@
+# Voizy Pro 0.3.0 — independent development preview
+
+Multilingual voice typing and writing workspace for Windows and macOS, with an Android IME foundation. No upstream Voizy source, assets or installer scripts were copied. Upstream package metadata declared MIT, but GitHub detected no license and no root LICENSE file was found on 2026-12-09. Reuse is deferred until permission is confirmed. Name and licensing of this new independent source remain owner decisions before distribution.
+
+## Desktop quick start
+
+Install Node.js 22+ from nodejs.org. Extract this source archive; on Windows open `START.bat`, on macOS open `START.command` (or `bash START.command` in Terminal). These launchers install dependencies, run source tests and launch Electron. They are **not** signed standalone installers, do not install Node.js automatically, and require initial network access. If Windows blocks PowerShell scripts, review the script and use the terminal commands below; do not disable system security globally.
+
+```sh
+corepack enable pnpm
+pnpm install --no-frozen-lockfile
+pnpm run check
+pnpm test
+pnpm start
+```
+
+The npm registry was unreachable in the development environment, so no dependency lockfile, Electron runtime, dependency audit or packaged build is claimed. Generate and review the lockfile in an authorized networked environment, then use `pnpm install --frozen-lockfile`. Review dependency security before release.
+
+## Workflow
+
+1. Choose source language: Pashto, Dari (ASR hint `fa`), Urdu, Arabic, English or auto. Choose the provider and a compatible model ID. Model catalog IDs do not guarantee language or task capability.
+2. Record manually, import audio, or press Ctrl/Command + Alt + Space in the destination application. A non-focus floating indicator is intended to show during recording; its bars are decorative, not audio amplitude. Press the same shortcut to stop. Recording is limited to 120 seconds and 24 MiB.
+3. Choose Transcribe. For cloud operations explicitly tick consent for each operation, including catalog lookup. For local operation use a compatible local model server. Review the transcript and correct its script and facts if needed.
+4. Optionally choose a writing mode (smart writing, translation, official letter, prompt builder, media editing) and output language. Translation requires an explicit target. Process text, review, optionally apply the local dictionary.
+5. Copy manually or choose Paste into captured app after starting via the shortcut. Native paste replaces the clipboard, consumes the captured target and sends a standard paste key only after checking foreground focus. Windows checks the captured window handle and PID; macOS checks application PID, not the precise document/field. Permissions, target focus, and timing can still prevent or misdirect a paste. Confirm the destination before use; do not use in sensitive fields. Live phrase insertion is described below; no word-by-word interim rewrite or guaranteed exact editor-field identification is implemented. Linux supports the intended editor only, not native insertion.
+
+## Live dictation (experimental)
+
+- Select a compatible speech model and source language. Enable **Live dictation**. For a cloud session separately tick the one-session consent (up to 40 requests, possible charges). No cloud consent persists across sessions. Local-only routing uses the local model server.
+- Press Ctrl/Command + Alt + Space in the target application; this captures its foreground window on Windows or app PID on macOS. The main window stays out of focus. Alternatively use Record inside Voizy to preview without external insertion.
+- A Web Audio PCM capture generates standalone 16 kHz mono PCM WAV segments, using a simple amplitude/pause heuristic: ordinarily 2–5 seconds, final short speech flushed on Stop. Completely quiet segments are skipped. A serial queue sends finalized segments, applies the saved dictionary and appends text to the workspace. Native paste is attempted only into the captured foreground destination without stealing focus. Word boundaries may be cut and the model may take longer than the audio segment; this is **phrase-level incremental dictation, not a realtime token stream**. No earlier text is rewritten.
+- If the destination changes or the clipboard contains non-text formats, external insertion stops and the transcript remains in the editor. Clipboard restoration after successful paste is best effort; a failed or uncertain paste may leave dictated text in the clipboard. The same application/window may contain another editor field; do not use in sensitive fields. A focus race is still possible. Stop finishes queued phrases, Cancel prevents pending responses from triggering new insertions; already inserted text cannot be undone and a native paste already in progress may complete. An in-flight ASR request may finish after cancellation. Sessions stop after 120 seconds, 40 segments, backlog overflow, or failure; unprocessed audio may be lost. No retries, no automatic paid fallback.
+- Windows/macOS native insertion, microphone runtime, timing, ASR quality, and clipboard behavior remain unverified on actual devices. Linux can use workspace preview if Electron is installed. No model/server embedded.
+
+## Packaging and signing
+
+See [Release build guide](docs/RELEASE-BUILD.md). A manually triggered GitHub Actions build workflow prepares Windows x64 NSIS `.exe`, macOS Intel/Apple Silicon `.dmg`/`.zip`, and Android debug or release `.apk`. Production mode requires a reviewed lockfile and authorized signing credentials; checks require Windows Authenticode, macOS app signing/notarization and DMG signing, and APK signature verification. Build configuration is source-only; no installer, APK, signing or notarization has run in this environment. No automatic or paid build was started.
+
+## AI and offline
+
+- OpenAI and Groq speech/chat adapters; OpenRouter chat adapter. No claims of live provider verification or of free access.
+- Local speech: OpenAI-compatible transcription server listening at `127.0.0.1:8080` by default; must support `/v1/audio/transcriptions`. Local chat: Ollama or compatible server on `127.0.0.1:11434` with `/v1/chat/completions`. Model discovery expects `/v1/models`. Ports can be changed; host is fixed to IPv4 loopback. Install licensed models/server separately. No embedded model weights, downloads or inference runtime included. A local server is trusted to process data locally; configure it not to proxy to the cloud.
+- Manual uses the first eligible configured profile; Automatic/Balanced prefer local; Quality uses configured ranking (UI ranks primary above alternate); Offline allows local only; Free-labelled allows local or explicitly consented OpenRouter `:free` model. A free label is not a price guarantee. One chosen request only, no auto retry or fallback. UI supports one primary and one alternate local model per task. Quality ranking is user/configuration preference, not a benchmark.
+- Keys, audio, text are held in session memory; dictionary is stored locally in Electron userData. No account or required backend. No automatic upload. Provider retention/charges still apply when authorized. Dictionary uses literal Unicode-aware replacements with no cascades.
+
+## Android foundation
+
+See `android/README.md`. Android 12+ on-device recognition only, explicit insert into current editor after preview, no internet permission in this app, no cloud fallback. Full APK build, language availability and device tests remain pending.
+
+## Verification
+
+- Node v22.16.0 / npm 10.9.2, `npm run check`, 38 Node tests passed (35 unit/static, 3 real loopback HTTP fixture integrations). Mock responses and fixture servers do not establish ASR or model quality.
+- Android pure-Java language mapping: 6 assertions passed using `javac` and `java`; Android SDK classes were not built.
+- `bash -n START.command` and `git diff --check` passed. No Lovable or paid AI requests.
+- `docs/ACCEPTANCE.md` records blockers and device acceptance checklist. `docs/TEST-RESULTS.txt` records actual outputs.
+
+## GitHub handoff
+
+The authorized target is `MavCodeAI/vozik` (public). Preserve local history by cloning the companion Git bundle (not by reinitializing the source ZIP). The full source import and Windows build must be verified separately:
+
+```sh
+git clone -b main Vozik-main.bundle voizy-pro
+cd voizy-pro
+git remote set-url origin https://github.com/MavCodeAI/vozik.git
+git push -u origin main
+```
+
+If remote commits already exist, reconcile before pushing; never force push blindly. Never commit secrets. Manually triggered source-check and packaging workflows are included, not run or billed.
+
+## v0.4.0 — realtime streaming preview
+
+In Voice settings select **Live dictation → Realtime streaming**, then OpenAI with model `gpt-live-transcribe` or a compatible local WebSocket service (the ASR port is used; `ws://127.0.0.1:<port>/v1/realtime?intent=transcription`). The ordinary local HTTP speech server and other existing providers continue to use the phrase mode. A local realtime model/server is not bundled. For OpenAI, enter your own key and explicitly allow cloud speech for this session. No automatic cloud fallback or background connection. Free/offline policy refuses cloud realtime. Current reference: https://developers.openai.com/api/docs/guides/realtime-transcription
+
+The microphone worklet emits 100 ms 24 kHz mono PCM frames into a bounded IPC queue. The client listens for delta events before a manual turn commit, and commits on pauses or eight-second intervals; the final response replaces the provisional text in the read-only live editor. Finalized turns are inserted in commit acknowledgement order. Deltas need not align with complete words; exact language accuracy/latency depends on the configured model. No blind deletion or replacement is attempted in another application's editable control. The floating 12-bar signal envelope is calculated from microphone sample buckets, not a decorative animation. If the user cancels, already delivered text and a native paste already in flight cannot be undone. If focus changes, clipboard contains non-text formats, the socket fails or the audio queue overloads, the client fails closed instead of continuing silently. A window/app identity is not an individual editable field; do not move the cursor or switch text fields within that window during insertion. Clipboard restoration is best effort, not atomic; a paste with uncertain delivery is retained for review. A final residual turn shorter than 100 ms may not be committed.
+
+### Verified locally
+
+- `npm run check` and `npm test`: 51 Node tests passed, including ordering, provisional/final correction, duplicate events, consent, queue limits, sample envelope, worklet frame/flush and clipboard safeguards.
+- `node scripts/realtime-loopback.cjs`: real WebSocket connection to a synthetic loopback protocol fixture, verified 24 kHz frames, pre-commit Pashto-script delta and corrected final. Requires Python and the `websockets` library. No AI service or microphone hardware was used in this test.
+- `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`: failed with EAI_AGAIN resolving registry.npmjs.org. The new pinned `ws` dependency and Electron dependencies could not be downloaded, so the lockfile remains absent. The authenticated OpenAI socket path was not executed.
+- `npm run package:desktop -- --win --x64` and `--mac --arm64`: attempted, failed because electron-builder was unavailable. `gradle --no-daemon assembleDebug` failed because Gradle was unavailable. No signed or unsigned installer/APK produced. No paid API calls, Lovable usage or remote Git push.
+
+Before release: install and audit locked dependencies on an authorized network, exercise real microphone and native insertion on Windows/macOS, measure end-to-end latency and accuracy with authorized Pashto/Dari audio, build Android APK and test its on-device recognizer, and use the existing manual signing workflow with authorized certificates. Do not distribute this prototype as a signed or production-tested application.
+
+## Windows one-click local build (unsigned)
+
+On Windows x64, extract the source archive and double-click `BUILD-WINDOWS.cmd`.
+Internet access is required. Node.js 22+ is required; the script offers to install
+Node.js LTS through Windows Package Manager if missing. It installs dependencies,
+checks JavaScript syntax, runs the tests, and attempts to create
+`dist/voizy-windows-setup.exe`. It stops on failure and does not claim a successful
+installer unless the file exists after a successful build. The separate
+`Voizy-Pro-Windows-Build-Launcher.exe` contains the same source and runs this
+script after extracting to a new local cache folder. The launcher is unsigned and
+is **not** the finished Voizy Pro installer. Neither launcher nor desktop app has
+been executed on Windows in the Linux build environment. No AI keys are embedded.
+
+### pnpm migration (Windows launcher)
+Pinned pnpm 10.11.0 via Corepack, hoisted node_modules for Electron packaging, and only Electron dependency lifecycle scripts allowed. Launchers create project-local Corepack shims without requiring global shim installation. Use `pnpm-lock.yaml` when available; initial unsigned source builds resolve dependencies if it is absent. Signed CI requires a reviewed committed lockfile. The registry DNS failure also prevents Corepack from downloading pnpm here. No pnpm lockfile or packaged Electron installer is claimed. Historical test results above retain their original npm commands.
+
+### Windows distribution (release candidate)
+
+For developers, the Windows release workflow uses pnpm, builds the NSIS setup and a portable ZIP, verifies a SHA256-checked ZIP installation, and launches the installed executable in an isolated smoke mode. A version tag creates a **draft unsigned preview**, not a public production release. Manual runs upload artifacts only. Review the generated pnpm lockfile and commit it before production release. Do not trigger potentially billable Actions without authorization.
+
+For end users, download the prebuilt setup from a published release (no Node, npm or pnpm needed). Alternatively download the portable ZIP and its `.sha256` file, and run the inspected local `scripts/install-release-windows.ps1 -Archive <zip> -ChecksumFile <sha256>` in PowerShell. `-Version vX.Y.Z` downloads a pinned published release from the MavCodeAI repository if publicly accessible. For a private repository, download the assets after signing in to GitHub and use local files. No published Voizy Pro release exists yet; these commands require real build artifacts. SHA256 verifies integrity, not publisher identity. Unsigned builds are previews.
