@@ -1,0 +1,11 @@
+'use strict';
+(()=>{
+const get=id=>document.getElementById(id),fields=['dictationShortcut','computerShortcut'];
+let saved=null,pending=false;
+const pretty=s=>s.replace('CommandOrControl',navigator.platform.startsWith('Mac')?'Command':'Ctrl');
+const say=t=>get('shortcutStatus').textContent=t;
+function render(s){saved=s;get(fields[0]).value=pretty(s.dictation);get(fields[1]).value=pretty(s.control);get('dictationKeyLabel').textContent=pretty(s.dictation).replaceAll('+',' + ');const label=get('controlKeyLabel');if(label)label.textContent=pretty(s.control).replaceAll('+',' + ');say(s.dictationRegistered&&s.controlRegistered?'Both shortcuts registered.':'One or more shortcuts are unavailable. Choose another combination.');}
+for(const id of fields)get(id).addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.altKey&&!e.metaKey)return;if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&['a','c','v','x','z'].includes(e.key.toLowerCase()))return;e.preventDefault();e.stopPropagation();if(e.repeat||['Control','Alt','Shift','Meta'].includes(e.key))return;const mod=[];if(e.ctrlKey||e.metaKey)mod.push('CommandOrControl');if(e.altKey)mod.push('Alt');if(e.shiftKey)mod.push('Shift');if(!mod.includes('CommandOrControl')&&!mod.includes('Alt')){say('Hold Ctrl (or Command) or Alt with another key.');return;}const k=e.key===' '?'Space':e.key.startsWith('Arrow')?e.key.slice(5):e.key;get(id).value=pretty([...mod,k.length===1?k.toUpperCase():k].join('+'));say('Press Save shortcuts to apply.');});
+async function save(reset=false){if(pending)return;pending=true;get('saveShortcuts').disabled=get('resetShortcuts').disabled=true;try{const fix=v=>v.replace(/^Command\+/,'CommandOrControl+');const next=reset?{dictation:'CommandOrControl+Alt+Space',control:'CommandOrControl+Alt+Shift+Space'}:{dictation:fix(get(fields[0]).value),control:fix(get(fields[1]).value)};render(await api.saveShortcuts(next));}catch(e){if(saved)render(saved);say(e.message);}finally{pending=false;get('saveShortcuts').disabled=get('resetShortcuts').disabled=false;}}
+get('saveShortcuts').onclick=()=>void save();get('resetShortcuts').onclick=()=>void save(true);api.onShortcuts(render);api.shortcutState().then(render).catch(e=>say(e.message));
+})();

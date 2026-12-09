@@ -1,5 +1,5 @@
 # Windows x64 unsigned preview; no paid services or deployment credentials.
-version: '0.6.0.{build}'
+version: '0.6.1.{build}'
 image: Visual Studio 2022
 branches:
   only:
