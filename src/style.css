@@ -20,3 +20,6 @@
 #homePage[data-workspace=ask] #chatComposer,#homePage[data-workspace=act] #chatComposer{flex:none;order:2;margin-top:0;padding-top:6px;max-height:52%;overflow:auto;scrollbar-width:thin}
 #chatWelcome{padding:8px 4px 12px}#chatWelcome p{margin:0}.composer textarea{max-height:88px;resize:none}.composer{padding:9px 10px 7px}#actConsentHint{font-size:11px;padding:5px 4px 0}#homePage[data-workspace=ask] #talkPanel:has(#talkMessages:empty),#homePage[data-workspace=act] #controlPage:has(#actMessages:empty){flex:1}
 @media(max-width:540px){#homePage[data-workspace=ask]:not([hidden]),#homePage[data-workspace=act]:not([hidden]){height:calc(100dvh - 100px)}}
+
+/* Accessibility: keep keyboard focus visible in the existing approved palette. */
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #42634B;outline-offset:3px}.talk-message>p{margin:0 0 5px}.talk-message>button{font-size:12px;min-height:28px;padding:3px 9px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

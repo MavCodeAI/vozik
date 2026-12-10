@@ -12,7 +12,7 @@ function configFor(p){
  const port=Number(p.localPort);if(!Number.isInteger(port)||port<1024||port>65535||typeof p.model!=='string'||!p.model.trim()||p.model.length>150)throw Error('Invalid loopback realtime configuration.');
  return {url:`ws://127.0.0.1:${port}/v1/realtime?intent=transcription`,model:p.model,language:p.language};
 }
-function socketFor(c){if(!c.key)return new WebSocket(c.url);const WS=require('ws');return new WS(c.url,{headers:{Authorization:`Bearer ${c.key}`},followRedirects:false,maxPayload:256000,handshakeTimeout:10000});}
+function socketFor(c){const WS=require('ws');return new WS(c.url,{...(c.key?{headers:{Authorization:`Bearer ${c.key}`}}:{}),followRedirects:false,maxPayload:256000,handshakeTimeout:10000,perMessageDeflate:false});}
 class RealtimeSession {
  constructor({connect=socketFor,notify=()=>{},insert=async()=>{},dictionary=async t=>t,timeout=15000}={}){Object.assign(this,{connect,notify,insert,dictionary,timeout});this.active=null;this.retiring=null;}
  snapshot(s){const draft=s.order.filter(i=>!i.done).map(i=>i.final??i.partial).concat([...s.items.values()].filter(i=>!i.bound).map(i=>i.final??i.partial)).filter(Boolean).join(' ');return {id:s.id,text:s.text,draft,inserted:s.inserted,error:s.error,insertionError:s.insertionError};}

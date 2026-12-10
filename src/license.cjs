@@ -11,7 +11,7 @@ const PLANS=Object.freeze({
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(s);
 const key=(pem,privateKey=false)=>{const k=privateKey?createPrivateKey(pem):createPublicKey(pem);if(k.asymmetricKeyType!=='ed25519')throw Error('Invalid license signing key.');return k;};
 function claims(p){
- if(!p||![1,2].includes(p.v)||p.product!=='Vozik'||!uuid(p.order)||!uuid(p.activation)||!uuid(p.device)||!Object.hasOwn(PLANS,p.plan)||p.plan==='free'||p.major!==1||!Number.isSafeInteger(p.issued)||p.issued<0||!(p.expires===null||Number.isSafeInteger(p.expires)))throw Error('Invalid license claims.');
+ if(!p||![1,2].includes(p.v)||p.product!=='Vozik'||!uuid(p.order)||!uuid(p.activation)||!uuid(p.device)||!Object.hasOwn(PLANS,p.plan)||p.plan==='free'||![1,2].includes(p.major)||!Number.isSafeInteger(p.issued)||p.issued<0||!(p.expires===null||Number.isSafeInteger(p.expires)))throw Error('Invalid license claims.');
  if(PLANS[p.plan].term==='annual'?(p.expires===null||p.expires<=p.issued||p.expires-p.issued>366*DAY):p.expires!==null)throw Error('Invalid license term.');
  if(p.v===2&&(!Number.isSafeInteger(p.leaseUntil)||p.leaseUntil<=p.issued||p.leaseUntil-p.issued>7*DAY||p.expires!==null&&p.leaseUntil>p.expires))throw Error('Invalid license lease.');
  return p;
@@ -31,7 +31,7 @@ function store(dir,publicPem,{now=Date.now}={}){
  const deviceFile=path.join(dir,'license-device.json'),tokenFile=path.join(dir,'license-token.txt');let queue=Promise.resolve();
  const serial=fn=>{const next=queue.catch(()=>{}).then(fn);queue=next;return next;};
  async function device(){await fs.mkdir(dir,{recursive:true});try{const d=JSON.parse(await fs.readFile(deviceFile,'utf8'));if(!uuid(d))throw Error('Invalid installation identity.');return d;}catch(e){if(e.code!=='ENOENT')throw e;const d=randomUUID();await fs.writeFile(deviceFile,JSON.stringify(d),{mode:0o600,flag:'wx'});return d;}}
- async function state(){if(!publicPem)return {configured:false,plan:'beta',active:false};const id=await device();try{const token=await fs.readFile(tokenFile,'utf8');const p=validate(token,publicPem,id,now());return {configured:true,device:id,plan:p.plan,active:true,expires:p.expires,leaseUntil:p.leaseUntil??null};}catch(e){return {configured:true,device:id,plan:'free',active:false,error:e.code==='ENOENT'?null:e.message};}}
+ async function state(){if(!publicPem)return {configured:false,plan:'beta',active:false};const id=await device();try{const token=await fs.readFile(tokenFile,'utf8');const p=validate(token,publicPem,id,now());return {configured:true,device:id,plan:p.plan,major:p.major,active:true,expires:p.expires,leaseUntil:p.leaseUntil??null};}catch(e){return {configured:true,device:id,plan:'free',active:false,error:e.code==='ENOENT'?null:e.message};}}
  return {state:()=>serial(state),activate:token=>serial(async()=>{if(!publicPem)throw Error('License verification unavailable.');const id=await device();validate(token,publicPem,id,now());await fs.writeFile(tokenFile+'.tmp',token.trim(),{mode:0o600});await fs.rename(tokenFile+'.tmp',tokenFile);return state();})};
 }
 module.exports={PLANS,DAY,uuid,issue,validate,store};
