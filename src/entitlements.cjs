@@ -1,6 +1,6 @@
 'use strict';
 const {createPublicKey}=require('node:crypto');
-const PRO=new Set(['voice:talk-start','voice:talk-turn','voice:talk-speech','voice:wake-start','voice:wake-turn','voice:control-enable','voice:control-submit','voice:control-approve','voice:control-voice-start','voice:control-voice-finish','voice:screen-preview','voice:screen-analyze','voice:quick-write','voice:transform','voice:dictionary-learn','voice:dictionary-save','voice:dictionary-apply','voice:recovery-retry','voice:realtime-start']);
+const PRO=new Set(['voice:talk-start','voice:talk-turn','voice:talk-speech','voice:talk-configure-voice','voice:wake-start','voice:wake-turn','voice:control-enable','voice:control-submit','voice:control-approve','voice:control-voice-start','voice:control-voice-finish','voice:control-feedback','voice:screen-preview','voice:screen-analyze','voice:quick-write','voice:transform','voice:dictionary-learn','voice:dictionary-save','voice:dictionary-apply','voice:recovery-retry','voice:realtime-start']);
 function manifest(value){
  if(value===null)return Object.freeze({edition:'beta',publicKey:null});
  if(!value||value.edition!=='commercial'||typeof value.publicKey!=='string'||!value.publicKey.startsWith('-----BEGIN PUBLIC KEY-----')||createPublicKey(value.publicKey).asymmetricKeyType!=='ed25519')throw Error('Invalid commercial trust configuration.');

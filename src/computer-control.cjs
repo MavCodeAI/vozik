@@ -6,18 +6,18 @@ const ACTIONS=Object.freeze(['open_app','open_folder','search_web','search_youtu
 const MAX_STEPS=5;
 const normalize=t=>t.normalize('NFKC').replace(/[،,۔.!?؟]+$/u,'').replace(/\s+/g,' ').trim();
 function parseStep(input){
- const text=normalize(input).replace(/^(?:please|kindly|براہ کرم|مہربانی کرکے)\s+/iu,'').replace(/\s+(?:please|پلیز|مہربانی)$/iu,'').trim(),s=text.toLowerCase();
+ const text=normalize(input).replace(/^(?:please|kindly|براہ کرم|مہربانی کرکے|من فضلك|لطفا|لطفاً|مهرباني وکړئ)\s+/iu,'').replace(/\s+(?:please|پلیز|مہربانی)$/iu,'').trim(),s=text.toLowerCase();
  const groups={
-  browser:['browser','براؤزر','browser kholo'],chrome:['chrome','کروم','google chrome'],notepad:['notepad','نوٹ پیڈ'],calculator:['calculator','calc','کیلکولیٹر'],explorer:['file explorer','explorer','فائل ایکسپلورر'],settings:['settings','سیٹنگز','ترتیبات'],paint:['paint','پینٹ'],youtube:['youtube','یوٹیوب'],whatsapp:['whatsapp','واٹس ایپ']
+  browser:['browser','براؤزر','المتصفح','مرورگر','براوزر'],chrome:['chrome','کروم','google chrome','كروم','جوجل كروم'],notepad:['notepad','نوٹ پیڈ','المفكرة','نوت پد'],calculator:['calculator','calc','کیلکولیٹر','الآلة الحاسبة','حاسبة','ماشین حساب','حسابګر'],explorer:['file explorer','explorer','فائل ایکسپلورر'],settings:['settings','سیٹنگز','ترتیبات','الإعدادات','تنظیمات','امستنې'],paint:['paint','پینٹ'],youtube:['youtube','یوٹیوب','يوتيوب','یوتیوب'],whatsapp:['whatsapp','واٹس ایپ','واتساب','واتساپ']
  };
- const folderNames={downloads:['downloads','download folder','ڈاؤن لوڈ','ڈاؤن لوڈ فولڈر'],documents:['documents','documents folder','دستاویزات'],desktop:['desktop','ڈیسک ٹاپ'],pictures:['pictures','photos','تصاویر'],home:['home folder','home','ہوم فولڈر']};
- for(const [app,names] of Object.entries(groups))for(const n of names){if(['open '+n,'launch '+n,n+' کھولو',n+' کھولیں',n+' کھول دو',n+' کھول دیں',n+' kholo',n+' khol do',n+' open karo'].includes(s))return {type:'open_app',value:app};}
- for(const [folder,names] of Object.entries(folderNames))for(const n of names){if(['open '+n,n+' کھولو',n+' کھولیں',n+' کھول دو',n+' کھول دیں',n+' kholo',n+' khol do',n+' open karo'].includes(s))return {type:'open_folder',value:folder};}
- if(['volume up','increase volume','آواز بڑھاؤ','آواز بڑھائیں','awaz barhao','awaz badhao'].includes(s))return {type:'volume_up'};
- if(['volume down','decrease volume','lower volume','آواز کم کرو','آواز کم کریں','awaz kam karo'].includes(s))return {type:'volume_down'};
- if(['mute volume','mute sound','mute','آواز بند کرو','آواز بند کریں','awaz band karo'].includes(s))return {type:'volume_mute'};
- if(['take a screenshot','take screenshot','screenshot','اسکرین شاٹ لو','اسکرین شاٹ لیں','screenshot lo'].includes(s))return {type:'screenshot'};
- const patterns=[['search_youtube',/^(?:search youtube for|youtube search|یوٹیوب پر تلاش کرو|یوٹیوب پر تلاش کریں|youtube par search karo)\s+(.+)$/iu],['search_web',/^(?:search(?: the web)? for|google search|search google for|گوگل پر تلاش کرو|گوگل پر تلاش کریں|google par search karo)\s+(.+)$/iu]];
+ const folderNames={downloads:['downloads','download folder','ڈاؤن لوڈ','ڈاؤن لوڈ فولڈر','التنزيلات','دانلودها','ډاونلوډونه'],documents:['documents','documents folder','دستاویزات','المستندات','اسناد'],desktop:['desktop','ڈیسک ٹاپ'],pictures:['pictures','photos','تصاویر','الصور','انځورونه'],home:['home folder','home','ہوم فولڈر']};
+ for(const [app,names] of Object.entries(groups))for(const n of names){if(['open '+n,'launch '+n,n+' کھولو',n+' کھولیں',n+' کھول دو',n+' کھول دیں',n+' kholo',n+' khol do',n+' open karo','افتح '+n,n+' را باز کن',n+' را باز کنید',n+' خلاص کړه',n+' خلاص کړئ',n+' پرانیزه',n+' پرانیزئ'].includes(s))return {type:'open_app',value:app};}
+ for(const [folder,names] of Object.entries(folderNames))for(const n of names){if(['open '+n,n+' کھولو',n+' کھولیں',n+' کھول دو',n+' کھول دیں',n+' kholo',n+' khol do',n+' open karo','افتح '+n,n+' را باز کن',n+' را باز کنید',n+' خلاص کړه',n+' خلاص کړئ',n+' پرانیزه',n+' پرانیزئ'].includes(s))return {type:'open_folder',value:folder};}
+ if(['volume up','increase volume','آواز بڑھاؤ','آواز بڑھائیں','awaz barhao','awaz badhao','ارفع الصوت','زد الصوت','صدا را زیاد کن','صدا را بلند کن','غږ لوړ کړه','غږ زیات کړئ'].includes(s))return {type:'volume_up'};
+ if(['volume down','decrease volume','lower volume','آواز کم کرو','آواز کم کریں','awaz kam karo','اخفض الصوت','قلل الصوت','صدا را کم کن','صدا را کم کنید','غږ کم کړه','غږ کم کړئ'].includes(s))return {type:'volume_down'};
+ if(['mute volume','mute sound','mute','آواز بند کرو','آواز بند کریں','awaz band karo','اكتم الصوت','صدا را قطع کن','غږ بند کړه'].includes(s))return {type:'volume_mute'};
+ if(['take a screenshot','take screenshot','screenshot','اسکرین شاٹ لو','اسکرین شاٹ لیں','screenshot lo','التقط لقطة شاشة','لقطة شاشة','اسکرین شات بگیر','عکس صفحه بگیر','د پردې انځور واخله','سکرین شاټ واخله'].includes(s))return {type:'screenshot'};
+ const patterns=[['search_youtube',/^(?:search youtube for|youtube search|یوٹیوب پر تلاش کرو|یوٹیوب پر تلاش کریں|youtube par search karo|ابحث في يوتيوب عن|در یوتیوب جستجو کن|په یوټیوب کې ولټوه)\s+(.+)$/iu],['search_web',/^(?:search(?: the web)? for|google search|search google for|گوگل پر تلاش کرو|گوگل پر تلاش کریں|google par search karo|ابحث في جوجل عن|در گوگل جستجو کن|په ګوګل کې ولټوه)\s+(.+)$/iu]];
  for(const [type,re] of patterns){const m=text.match(re);if(m)return {type,value:m[1].trim()};}
  throw Error('Unsupported command. Use a listed action; nothing was executed.');
 }
@@ -34,7 +34,7 @@ function validatePlan(plan){
 function parseCommand(text){
  if(typeof text!=='string'||!text.trim()||text.length>1200||/[\u0000-\u001f\u007f]/u.test(text))throw Error('Enter a short command.');
  // Full match, all steps validated before any effects; no partial fallback.
- const steps=text.trim().split(/\s*;\s*|\s+(?:then|and then|پھر|phir)\s+/iu);
+ const steps=text.trim().split(/\s*;\s*|\s+(?:then|and then|پھر|phir|ثم|بعد از آن|سپس|بیا|وروسته)\s+/iu);
  return validatePlan(steps.map(parseStep));
 }
 function describe(a){return ({open_app:'Open app',open_folder:'Open folder',search_web:'Search Google',search_youtube:'Search YouTube',volume_up:'Increase volume',volume_down:'Decrease volume',volume_mute:'Toggle mute',screenshot:'Save screenshot locally'}[a.type])+(a.value?': '+a.value:'');}
