@@ -1,0 +1,8 @@
+'use strict';
+// Offline evaluation of authorized transcripts; no audio upload or provider calls.
+const fs=require('node:fs');
+function distance(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=0;i<a.length;i++){const next=[i+1];for(let j=0;j<b.length;j++)next[j+1]=Math.min(row[j+1]+1,next[j]+1,row[j]+Number(a[i]!==b[j]));row=next;}return row[b.length];}
+function normalized(s){if(typeof s!=='string'||s.length>4000)throw Error('Each transcript must be at most 4000 characters.');return s.normalize('NFC').replace(/\s+/gu,' ').trim();}
+function evaluate(rows){if(!Array.isArray(rows)||!rows.length||rows.length>1000)throw Error('Provide 1–1000 benchmark rows.');const groups={};for(const row of rows){if(!['en','ur','ar','ps','fa','mixed'].includes(row.language))throw Error('Unsupported benchmark language.');const r=normalized(row.reference),h=normalized(row.hypothesis);if(!r)throw Error('Empty reference.');const a=r.split(' '),b=h?h.split(' '):[],c=Array.from(r),d=Array.from(h);const x=groups[row.language]??={samples:0,words:0,wordErrors:0,characters:0,charErrors:0};x.samples++;x.words+=a.length;x.wordErrors+=distance(a,b);x.characters+=c.length;x.charErrors+=distance(c,d);}return Object.fromEntries(Object.entries(groups).map(([language,x])=>[language,{...x,wer:x.wordErrors/x.words,cer:x.charErrors/x.characters}]));}
+if(require.main===module){if(process.argv.length!==3)throw Error('Usage: node scripts/language-benchmark.cjs authorized-transcripts.json');console.log(JSON.stringify(evaluate(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))),null,2));}
+module.exports={evaluate};

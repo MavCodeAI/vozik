@@ -14,3 +14,13 @@ android/local.properties
 tools/windows-bootstrap/payload.zip
 
 .voizy-bin/
+
+# Commercial deployment secrets / private ledgers
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.pem
+commerce-data/
+src/license-trust.json
+
+dist-commercial/
