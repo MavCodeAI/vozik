@@ -2,12 +2,12 @@
 // Loaded after renderer.js. Stream audio on a dedicated AudioWorklet; bounded IPC queue.
 window.rtRun=null;
 async function startRealtime(fromShortcut){
- if(recording||busy)return;recording=true;controls();let mic,ctx,id;
+ if(recording||busy||window.talkActive||window.wakeActive||window.controlActive)return;const epoch=++captureEpoch;recording=true;controls();let mic,ctx,id;
  try{
   if(!fromShortcut)await api.clearTarget();const p=config('asr');p.allowCloud=$('liveConsent').checked;$('liveConsent').checked=false;p.language=$('language').value;
   // Acquire mic before starting billable stream; require direct 24 kHz context, no hidden resampling.
-  mic=await VozikVoice.microphone();ctx=new AudioContext({sampleRate:24000});if(ctx.sampleRate!==24000)throw Error('24 kHz audio context unavailable');await ctx.audioWorklet.addModule('mic-worklet.js');await ctx.resume();
-  id=await api.realtimeStart({config:p,insert:fromShortcut});
+  mic=await VozikVoice.microphone();if(epoch!==captureEpoch)throw Error('Recording cancelled.');ctx=new AudioContext({sampleRate:24000});if(ctx.sampleRate!==24000)throw Error('24 kHz audio context unavailable');await ctx.audioWorklet.addModule('mic-worklet.js');await ctx.resume();
+  if(epoch!==captureEpoch)throw Error('Recording cancelled.');id=await api.realtimeStart({config:p,insert:fromShortcut});if(epoch!==captureEpoch)throw Error('Recording cancelled.');
   const source=ctx.createMediaStreamSource(mic),worklet=new AudioWorkletNode(ctx,'voizy-mic'),mute=ctx.createGain();mute.gain.value=0;
   const r={id,ctx,mic,source,worklet,mute,queue:Promise.resolve(),pending:0,stopping:false,failed:false,ms:0,quiet:0,spoken:false,closed:false};window.rtRun=r;stream=mic;
   worklet.port.onmessage=e=>{if(e.data==='flushed'){r.flushDone?.();return;}if((r.stopping&&!r.flushing)||r.failed||r.closed)return;const samples=e.data;if(!(samples instanceof Float32Array))return;const level=VoizyPCM.rms(samples),ms=samples.length/24;r.ms+=ms;if(level>=.008){r.spoken=true;r.quiet=0;}else r.quiet+=ms;
