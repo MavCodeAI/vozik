@@ -6,7 +6,7 @@ async function startRealtime(fromShortcut){
  try{
   if(!fromShortcut)await api.clearTarget();const p=config('asr');p.allowCloud=$('liveConsent').checked;$('liveConsent').checked=false;p.language=$('language').value;
   // Acquire mic before starting billable stream; require direct 24 kHz context, no hidden resampling.
-  mic=await navigator.mediaDevices.getUserMedia({audio:true,video:false});ctx=new AudioContext({sampleRate:24000});if(ctx.sampleRate!==24000)throw Error('24 kHz audio context unavailable');await ctx.audioWorklet.addModule('mic-worklet.js');await ctx.resume();
+  mic=await VozikVoice.microphone();ctx=new AudioContext({sampleRate:24000});if(ctx.sampleRate!==24000)throw Error('24 kHz audio context unavailable');await ctx.audioWorklet.addModule('mic-worklet.js');await ctx.resume();
   id=await api.realtimeStart({config:p,insert:fromShortcut});
   const source=ctx.createMediaStreamSource(mic),worklet=new AudioWorkletNode(ctx,'voizy-mic'),mute=ctx.createGain();mute.gain.value=0;
   const r={id,ctx,mic,source,worklet,mute,queue:Promise.resolve(),pending:0,stopping:false,failed:false,ms:0,quiet:0,spoken:false,closed:false};window.rtRun=r;stream=mic;

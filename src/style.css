@@ -6,3 +6,6 @@ header,.section-head{display:flex;justify-content:space-between;align-items:cent
 .voice-home{margin-bottom:12px}.voice-home h2{font-size:17px}.voice-home .actions{gap:8px}.home-stats{margin:12px 0}#talkPanel{margin-top:12px}#talkMessages{max-height:240px;overflow:auto}.talk-message{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;margin:8px 0;font-family:system-ui,"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;line-height:1.8}.talk-message.user{background:#30364d}.talk-message.assistant{background:#25262b}#text:dir(rtl),#talkText:dir(rtl){font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",system-ui,sans-serif;line-height:2.1}
 
 .talk-message:dir(rtl){font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",system-ui,sans-serif;line-height:2.1}
+
+#text:dir(rtl),#talkText:dir(rtl),.talk-message:dir(rtl),.history-row p:dir(rtl),#screenResult:dir(rtl){font-family:"Noto Nastaliq Urdu",system-ui,sans-serif;line-height:2.2}
+#screenDetails{margin:12px 0}#screenImage{display:block;width:100%;max-height:240px;object-fit:contain;background:#111;border-radius:8px;margin:12px 0}#screenResult{white-space:pre-wrap;overflow-wrap:anywhere}
