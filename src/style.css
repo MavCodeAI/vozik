@@ -3,3 +3,20 @@
 .context-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}html[dir=rtl] button,html[dir=rtl] label{font-family:"Noto Nastaliq Urdu","Segoe UI",sans-serif}html[dir=rtl] kbd{direction:ltr}
 
 .hero{padding:24px 4px 20px}.transcript textarea{min-height:100px}.appbar .brand-icon{font-size:20px}.appbar{height:60px}html[lang=ur] .hero h1{letter-spacing:0;font-weight:400}html[lang=ur] .mode-switch button{line-height:1.8}
+
+/* Shared conversational workspace; Write and the independent island are unchanged. */
+#homePage[data-workspace=ask]:not([hidden]),#homePage[data-workspace=act]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 124px)}
+#homePage[data-workspace=ask] .voice-home,#homePage[data-workspace=act] .voice-home{display:contents}
+#homePage[data-workspace=ask] .mode-switch,#homePage[data-workspace=act] .mode-switch{width:290px;max-width:100%;margin-bottom:18px}
+#talkPanel,#controlPage{margin:0}#talkMessages,#actMessages{max-height:320px;overflow:auto;min-height:0}
+#chatComposer{margin-top:auto;padding-top:14px}#chatWelcome{text-align:center;padding:20px 4px 16px}#chatWelcome h1{font-size:26px;font-weight:550;letter-spacing:-.7px}#actSuggestions{justify-content:center}#actSuggestions button{border-radius:999px;font-size:12px}
+.composer{background:var(--surface);border:1px solid #d9dcd5;border-radius:24px;padding:12px 12px 9px;box-shadow:0 4px 18px #22242008}.composer textarea{border:0;resize:vertical;background:transparent;margin:0;padding:5px 7px;min-height:60px;max-height:180px;line-height:1.65}.composer textarea:focus-visible{outline:none}.composer:focus-within{border-color:var(--accent)}
+.composer-bar{display:flex;gap:8px;align-items:center}.composer-bar span{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.composer-mic,.composer-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}.composer-mic{background:transparent;color:var(--ink);border:1px solid var(--line)}.composer-mic[data-active=true]{background:var(--sage);color:var(--accent)}.composer-send{background:var(--ink);color:white;border:0}#actConsentHint{padding:8px 5px;margin:0;text-align:center}.chat-control-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.chat-control-head button,.chat-end{font-size:12px;min-height:30px;padding:4px 10px}#talkPanel .chat-end{margin-bottom:6px}#talkPanel #screenDetails,#replyOptions,.chat-options{margin:5px 0;font-size:12px}#talkStatus{margin:6px 0}#talkMessages:empty,#actMessages:empty{display:none}.talk-message.error{color:#8c4934}.talk-message.result{border:0;background:transparent}.talk-message.result p{margin:4px 0}.talk-message.result .muted{margin:0}.chat-options #controlActivity{max-height:160px;overflow:auto}
+/* Keep the composer inside the viewport. Only the conversation/options scroll. */
+#homePage[data-workspace=ask]:not([hidden]),#homePage[data-workspace=act]:not([hidden]){height:calc(100dvh - 112px);min-height:0;overflow:hidden}
+#homePage[data-workspace=ask] #talkPanel,#homePage[data-workspace=act] #controlPage{flex:1;min-height:0;overflow:auto;padding-inline:2px;scrollbar-width:thin}
+#homePage[data-workspace=ask] #talkMessages,#homePage[data-workspace=act] #actMessages{max-height:none;overflow:visible}
+#homePage[data-workspace=ask] #replyOptions,#homePage[data-workspace=act] #replyOptions{flex:none;order:1;max-height:24vh;overflow:auto;margin:0;scrollbar-width:thin}
+#homePage[data-workspace=ask] #chatComposer,#homePage[data-workspace=act] #chatComposer{flex:none;order:2;margin-top:0;padding-top:6px;max-height:52%;overflow:auto;scrollbar-width:thin}
+#chatWelcome{padding:8px 4px 12px}#chatWelcome p{margin:0}.composer textarea{max-height:88px;resize:none}.composer{padding:9px 10px 7px}#actConsentHint{font-size:11px;padding:5px 4px 0}#homePage[data-workspace=ask] #talkPanel:has(#talkMessages:empty),#homePage[data-workspace=act] #controlPage:has(#actMessages:empty){flex:1}
+@media(max-width:540px){#homePage[data-workspace=ask]:not([hidden]),#homePage[data-workspace=act]:not([hidden]){height:calc(100dvh - 100px)}}

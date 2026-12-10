@@ -184,3 +184,6 @@ The local voice-snippet editor under General accepts up to 50 user-authored, dis
 
 ## 2.0.0-beta.1
 Improved one-click authorized Act capture, bounded multilingual commands and spoken result feedback; shared voice settings, local voice choice/speed, explicit in-conversation cloud voice configuration and replay. Adds on-screen quick Write hold-to-talk, microphone choice, writing styles, bounded voice editing, searchable history, text notes and metadata-only AI connection diagnostics. See [V2 acceptance and limitations](docs/V2-ACCEPTANCE.md). The beta is not a verified native Windows production release; the manual commerce preview remains undeployed.
+
+## 2.1.0-beta.1
+Shared conversational Ask/Act composer, text-first requests, explicit session authorization, fixed website launching for ChatGPT, Facebook, YouTube, Gmail, X and WhatsApp, and scoped action results. See [V2.1 acceptance boundaries](docs/V21-ACCEPTANCE.md). Write and the Signature Floating Widget are retained.

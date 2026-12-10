@@ -9,7 +9,7 @@ function windowsActions({app,shell,desktopCapturer,screen,platform=process.platf
   const root=env.SystemRoot||'C:\\Windows',sys=path.win32.join(root,'System32');
   if(a.type==='open_app'){
    if(a.value==='browser'){await shell.openExternal('https://www.google.com/');return 'Browser opened';}
-   if(a.value==='youtube'||a.value==='whatsapp'){await shell.openExternal(a.value==='youtube'?'https://www.youtube.com/':'https://web.whatsapp.com/');return 'Website opened in your browser';}
+   const sites={youtube:'https://www.youtube.com/',whatsapp:'https://web.whatsapp.com/',chatgpt:'https://chatgpt.com/',facebook:'https://www.facebook.com/',gmail:'https://mail.google.com/',x:'https://x.com/'};if(Object.hasOwn(sites,a.value)){await shell.openExternal(sites[a.value]);return 'Website launch requested in your browser';}
    if(a.value==='settings'){await shell.openExternal('ms-settings:');return 'Settings opened';}
    if(a.value==='chrome'){const dirs=[env.ProgramFiles,env['ProgramFiles(x86)'],env.LOCALAPPDATA].filter(Boolean);for(const d of dirs){const p=path.win32.join(d,'Google','Chrome','Application','chrome.exe');try{await files.access(p);}catch{continue;}await launch(p);return 'Chrome launched';}throw Error('Chrome not found in standard installation folders.');}
    const known={notepad:path.win32.join(sys,'notepad.exe'),calculator:path.win32.join(sys,'calc.exe'),explorer:path.win32.join(root,'explorer.exe'),paint:path.win32.join(sys,'mspaint.exe')};await launch(known[a.value]);return 'App launched';
